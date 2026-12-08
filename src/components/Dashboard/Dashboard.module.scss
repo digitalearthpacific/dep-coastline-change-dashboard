@@ -8,7 +8,7 @@
 
   .alertBanner {
     position: absolute;
-    top: 130px;
+    top: 274px;
     left: 24px;
     z-index: 10;
     background-color: var(--white, #fff);
@@ -25,7 +25,7 @@
     height: 100dvh; /* Modern browsers with dynamic viewport support */
 
     .alertBanner {
-      top: 160px;
+      top: 280px;
       left: 0px;
       align-self: center;
       justify-self: anchor-center;

@@ -1,8 +1,5 @@
-import { Button, DropdownMenu, Text } from '@radix-ui/themes'
-import clsx from 'clsx'
 import { useState, useEffect } from 'react'
-import styles from './SearchBar.module.scss'
-import DEPLogo from '../../assets/DEP-logo.jpg'
+import { DashboardNavigation } from './DashboardNavigation'
 import { SEARCHBAR_INITIAL_VALUE } from '../../library/constants'
 import { useMapData } from '../../hooks/useGlobalContext'
 import usePrevious from '../../hooks/usePrevious'
@@ -42,29 +39,19 @@ export const SearchBar = ({
   }
 
   return (
-    <div className={clsx(styles.searchBar)}>
-      <img src={DEPLogo} alt='Digital Earth Pacific' className={styles.logo} />
-      <div className={clsx(styles.searchInput, 'hide-on-export')}>
-        <Text size='2'>Select a location to explore coastline changes</Text>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger>
-            <Button className={styles.dropdownButton}>
-              {dropdownValue}
-              <DropdownMenu.TriggerIcon />
-            </Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content className={styles.dropdownContent}>
-            {countryApiData.map((country) => (
-              <DropdownMenu.Item
-                key={country.properties.id}
-                onSelect={() => handleSelectCountry(country)}
-              >
-                {getNameByCountryCode(country)}
-              </DropdownMenu.Item>
-            ))}
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
-      </div>
-    </div>
+    <DashboardNavigation
+      product='coastline'
+      otherProductHref={`${import.meta.env.BASE_URL}carbon/`}
+      countries={countryApiData.map((country) => ({
+        id: country.properties.id,
+        name: getNameByCountryCode(country),
+      }))}
+      country={selectedCountryFeature?.properties.id ?? ''}
+      countryLabel={dropdownValue}
+      onCountryChange={(id) => {
+        const country = countryApiData.find((feature) => feature.properties.id === id)
+        if (country) handleSelectCountry(country)
+      }}
+    />
   )
 }

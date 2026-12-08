@@ -1,6 +1,8 @@
 @use '../../styles/mixins' as *;
 
 .searchBar {
+  width: 280px;
+  box-sizing: border-box;
   position: absolute;
   left: 24px;
   top: 24px;
@@ -32,7 +34,6 @@
     top: 0;
     width: 100%;
     border-radius: 0;
-    box-sizing: border-box;
   }
 
   .logo {
@@ -63,12 +64,7 @@
   }
 }
 
-.dropdownContent {
+.dropdownContent:global(.rt-DropdownMenuContent) {
   width: var(--radix-dropdown-menu-trigger-width);
-  height: 450px;
-  overflow-y: auto;
-
-  @include mobile-only {
-    width: calc(100vw - 32px);
-  }
+  max-height: min(450px, var(--radix-dropdown-menu-content-available-height, 450px));
 }
