@@ -1,41 +1,26 @@
-import { useEffect, useState } from 'react'
-import { Button, Flex, Heading, Text } from '@radix-ui/themes'
+import { useState } from 'react'
+import { Button, Flex, Heading, Link, Text } from '@radix-ui/themes'
 import { DashboardNavigation } from '../components/SearchBar/DashboardNavigation'
 import { PACIFIC_COUNTRIES_NAMES as countries } from '../library/constants/constants'
 import commonStyles from '../styles/common.module.scss'
 import { CarbonAreaSummary } from './CarbonAreaSummary'
 import { CarbonMap } from './CarbonMap'
 import { availableYears, carbonCatalog } from './catalog'
-import { matchingSummary } from './countryTotals'
 import styles from './CarbonDashboard.module.scss'
 
 export function CarbonDashboard() {
   const [country, setCountry] = useState('FJI')
   const [preferredYear, setPreferredYear] = useState('')
-  const [totals, setTotals] = useState<{ data: unknown } | null>(null)
   const selected = carbonCatalog.countries[country]
   const countryName = countries.find(({ id }) => id === country)?.name ?? country
   const years = availableYears(country)
   const year = years.includes(preferredYear) ? preferredYear : (years[0] ?? '')
-  const tiles = selected.years?.[year]
-
-  useEffect(() => {
-    const request = new AbortController()
-    fetch(carbonCatalog.totalsUrl, { signal: request.signal })
-      .then(async (response) => (response.ok ? ((await response.json()) as unknown) : null))
-      .then((data) => {
-        if (!request.signal.aborted) setTotals({ data })
-      })
-      .catch(() => {
-        if (!request.signal.aborted) setTotals({ data: null })
-      })
-    return () => request.abort()
-  }, [])
+  const selection = selected.years?.[year]
 
   return (
     <main className={styles.content}>
       <div className={styles.mapPanel}>
-        <CarbonMap tiles={tiles} boundary={selected.landBoundary} />
+        <CarbonMap selection={selection} boundary={selected.landBoundary} />
         <DashboardNavigation
           product='carbon'
           otherProductHref='../'
@@ -55,6 +40,12 @@ export function CarbonDashboard() {
             <Text as='div' size='3' color='gray'>
               Explore estimated carbon stored in vegetation above ground.
             </Text>
+            <Link
+              href='https://drive.google.com/uc?export=download&id=1UE8daUrzEtq-_jGJq3aqnRzeShoYTTgY'
+              size='2'
+            >
+              Download white paper
+            </Link>
             <Flex role='group' aria-label='Year' wrap='wrap' gap='2'>
               {carbonCatalog.years.map((value) => (
                 <Button
@@ -70,7 +61,7 @@ export function CarbonDashboard() {
                 </Button>
               ))}
             </Flex>
-            {!tiles && (
+            {!selection && (
               <Text as='div' role='status' size='2' color='gray'>
                 Carbon data unavailable
               </Text>
@@ -78,8 +69,10 @@ export function CarbonDashboard() {
           </Flex>
         </header>
         <CarbonAreaSummary
-          summary={tiles ? matchingSummary(totals?.data, country, year) : null}
-          busy={Boolean(tiles) && totals === null}
+          key={`${country}/${year}`}
+          country={country}
+          year={year}
+          release={selection?.release}
         />
       </aside>
     </main>

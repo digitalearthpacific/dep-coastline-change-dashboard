@@ -1,5 +1,3 @@
-import { carbonCatalog } from './catalog'
-
 export type Summary = {
   polygon_area_ha: number | null
   assessed_area_ha: number | null
@@ -23,8 +21,13 @@ function metric(record: unknown, key: keyof Summary, max = Infinity): number | n
     : null
 }
 
-export function matchingSummary(data: unknown, country: string, year: string): Summary | null {
-  const record = get(get(get(data, country), year), carbonCatalog.release)
+export function matchingSummary(
+  data: unknown,
+  country: string,
+  year: string,
+  release: string,
+): Summary | null {
+  const record = get(get(get(data, country), year), release)
   if (record == null) return null
 
   return {

@@ -1,13 +1,21 @@
 {
-  "release": "0-1-3",
+  "releases": {
+    "0-1-3": {
+      "inventoryUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-3/dep_s2_agc_0-1-3_items.parquet",
+      "rasterBaseUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-3/",
+      "totalsUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/dashboard_stats/0-1-3/country_totals.json"
+    },
+    "0-1-4": {
+      "inventoryUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-4/dep_s2_agc_0-1-4_items.parquet",
+      "rasterBaseUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-4/",
+      "totalsUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/dashboard_stats/0-1-4/country_totals.json"
+    }
+  },
   "years": ["2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"],
-  "inventoryUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-3/dep_s2_agc_0-1-3_items.parquet",
-  "rasterBaseUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/0-1-3/",
   "rasterCredit": {
     "label": "ESA WorldCover 2021 v200",
     "url": "https://doi.org/10.5281/zenodo.7254221"
   },
-  "totalsUrl": "https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_s2_agc/dashboard_stats/0-1-3/country_totals.json",
   "boundarySource": {
     "sourceUrlPattern": "https://geodata.ucdavis.edu/gadm/gadm4.1/gpkg/gadm41_{code}.gpkg",
     "sourceVersion": "GADM 4.1",
@@ -42,7 +50,7 @@
         "sourceSha256": "fd6239ae25abd25273dac2418f7c55b7810d71f40e4f86a8da8cff35144709a7"
       },
       "years": {
-        "2022": [
+        "2022": {"release": "0-1-3", "tiles": [
           {"id": "062_020", "extent": [2952000, -2080000, 3048000, -1984000], "carbon": "062/020/2022/dep_s2_agc_062_020_2022_carbon.tif", "status": "062/020/2022/dep_s2_agc_062_020_2022_status.tif"},
           {"id": "062_021", "extent": [2952000, -1984000, 3048000, -1888000], "carbon": "062/021/2022/dep_s2_agc_062_021_2022_carbon.tif", "status": "062/021/2022/dep_s2_agc_062_021_2022_status.tif"},
           {"id": "062_027", "extent": [2952000, -1408000, 3048000, -1312000], "carbon": "062/027/2022/dep_s2_agc_062_027_2022_carbon.tif", "status": "062/027/2022/dep_s2_agc_062_027_2022_status.tif"},
@@ -70,8 +78,8 @@
           {"id": "067_021", "extent": [3432000, -1984000, 3528000, -1888000], "carbon": "067/021/2022/dep_s2_agc_067_021_2022_carbon.tif", "status": "067/021/2022/dep_s2_agc_067_021_2022_status.tif"},
           {"id": "067_022", "extent": [3432000, -1888000, 3528000, -1792000], "carbon": "067/022/2022/dep_s2_agc_067_022_2022_carbon.tif", "status": "067/022/2022/dep_s2_agc_067_022_2022_status.tif"},
           {"id": "068_018", "extent": [3528000, -2272000, 3624000, -2176000], "carbon": "068/018/2022/dep_s2_agc_068_018_2022_carbon.tif", "status": "068/018/2022/dep_s2_agc_068_018_2022_status.tif"}
-        ],
-        "2024": [
+        ]},
+        "2024": {"release": "0-1-3", "tiles": [
           {"id": "062_020", "extent": [2952000, -2080000, 3048000, -1984000], "carbon": "062/020/2024/dep_s2_agc_062_020_2024_carbon.tif", "status": "062/020/2024/dep_s2_agc_062_020_2024_status.tif"},
           {"id": "062_021", "extent": [2952000, -1984000, 3048000, -1888000], "carbon": "062/021/2024/dep_s2_agc_062_021_2024_carbon.tif", "status": "062/021/2024/dep_s2_agc_062_021_2024_status.tif"},
           {"id": "062_027", "extent": [2952000, -1408000, 3048000, -1312000], "carbon": "062/027/2024/dep_s2_agc_062_027_2024_carbon.tif", "status": "062/027/2024/dep_s2_agc_062_027_2024_status.tif"},
@@ -99,7 +107,36 @@
           {"id": "067_021", "extent": [3432000, -1984000, 3528000, -1888000], "carbon": "067/021/2024/dep_s2_agc_067_021_2024_carbon.tif", "status": "067/021/2024/dep_s2_agc_067_021_2024_status.tif"},
           {"id": "067_022", "extent": [3432000, -1888000, 3528000, -1792000], "carbon": "067/022/2024/dep_s2_agc_067_022_2024_carbon.tif", "status": "067/022/2024/dep_s2_agc_067_022_2024_status.tif"},
           {"id": "068_018", "extent": [3528000, -2272000, 3624000, -2176000], "carbon": "068/018/2024/dep_s2_agc_068_018_2024_carbon.tif", "status": "068/018/2024/dep_s2_agc_068_018_2024_status.tif"}
-        ]
+        ]},
+        "2025": {"release": "0-1-4", "tiles": [
+          {"id": "062_020", "extent": [2952000.0, -2080000.0, 3048000.0, -1984000.0], "carbon": "062/020/2025/dep_s2_agc_062_020_2025_carbon.tif", "status": "062/020/2025/dep_s2_agc_062_020_2025_status.tif"},
+          {"id": "062_021", "extent": [2952000.0, -1984000.0, 3048000.0, -1888000.0], "carbon": "062/021/2025/dep_s2_agc_062_021_2025_carbon.tif", "status": "062/021/2025/dep_s2_agc_062_021_2025_status.tif"},
+          {"id": "062_027", "extent": [2952000.0, -1408000.0, 3048000.0, -1312000.0], "carbon": "062/027/2025/dep_s2_agc_062_027_2025_carbon.tif", "status": "062/027/2025/dep_s2_agc_062_027_2025_status.tif"},
+          {"id": "063_019", "extent": [3048000.0, -2176000.0, 3144000.0, -2080000.0], "carbon": "063/019/2025/dep_s2_agc_063_019_2025_carbon.tif", "status": "063/019/2025/dep_s2_agc_063_019_2025_status.tif"},
+          {"id": "063_020", "extent": [3048000.0, -2080000.0, 3144000.0, -1984000.0], "carbon": "063/020/2025/dep_s2_agc_063_020_2025_carbon.tif", "status": "063/020/2025/dep_s2_agc_063_020_2025_status.tif"},
+          {"id": "063_021", "extent": [3048000.0, -1984000.0, 3144000.0, -1888000.0], "carbon": "063/021/2025/dep_s2_agc_063_021_2025_carbon.tif", "status": "063/021/2025/dep_s2_agc_063_021_2025_status.tif"},
+          {"id": "063_022", "extent": [3048000.0, -1888000.0, 3144000.0, -1792000.0], "carbon": "063/022/2025/dep_s2_agc_063_022_2025_carbon.tif", "status": "063/022/2025/dep_s2_agc_063_022_2025_status.tif"},
+          {"id": "064_019", "extent": [3144000.0, -2176000.0, 3240000.0, -2080000.0], "carbon": "064/019/2025/dep_s2_agc_064_019_2025_carbon.tif", "status": "064/019/2025/dep_s2_agc_064_019_2025_status.tif"},
+          {"id": "064_020", "extent": [3144000.0, -2080000.0, 3240000.0, -1984000.0], "carbon": "064/020/2025/dep_s2_agc_064_020_2025_carbon.tif", "status": "064/020/2025/dep_s2_agc_064_020_2025_status.tif"},
+          {"id": "064_021", "extent": [3144000.0, -1984000.0, 3240000.0, -1888000.0], "carbon": "064/021/2025/dep_s2_agc_064_021_2025_carbon.tif", "status": "064/021/2025/dep_s2_agc_064_021_2025_status.tif"},
+          {"id": "064_022", "extent": [3144000.0, -1888000.0, 3240000.0, -1792000.0], "carbon": "064/022/2025/dep_s2_agc_064_022_2025_carbon.tif", "status": "064/022/2025/dep_s2_agc_064_022_2025_status.tif"},
+          {"id": "065_019", "extent": [3240000.0, -2176000.0, 3336000.0, -2080000.0], "carbon": "065/019/2025/dep_s2_agc_065_019_2025_carbon.tif", "status": "065/019/2025/dep_s2_agc_065_019_2025_status.tif"},
+          {"id": "065_020", "extent": [3240000.0, -2080000.0, 3336000.0, -1984000.0], "carbon": "065/020/2025/dep_s2_agc_065_020_2025_carbon.tif", "status": "065/020/2025/dep_s2_agc_065_020_2025_status.tif"},
+          {"id": "065_021", "extent": [3240000.0, -1984000.0, 3336000.0, -1888000.0], "carbon": "065/021/2025/dep_s2_agc_065_021_2025_carbon.tif", "status": "065/021/2025/dep_s2_agc_065_021_2025_status.tif"},
+          {"id": "065_022", "extent": [3240000.0, -1888000.0, 3336000.0, -1792000.0], "carbon": "065/022/2025/dep_s2_agc_065_022_2025_carbon.tif", "status": "065/022/2025/dep_s2_agc_065_022_2025_status.tif"},
+          {"id": "066_019", "extent": [3336000.0, -2176000.0, 3432000.0, -2080000.0], "carbon": "066/019/2025/dep_s2_agc_066_019_2025_carbon.tif", "status": "066/019/2025/dep_s2_agc_066_019_2025_status.tif"},
+          {"id": "066_020", "extent": [3336000.0, -2080000.0, 3432000.0, -1984000.0], "carbon": "066/020/2025/dep_s2_agc_066_020_2025_carbon.tif", "status": "066/020/2025/dep_s2_agc_066_020_2025_status.tif"},
+          {"id": "066_021", "extent": [3336000.0, -1984000.0, 3432000.0, -1888000.0], "carbon": "066/021/2025/dep_s2_agc_066_021_2025_carbon.tif", "status": "066/021/2025/dep_s2_agc_066_021_2025_status.tif"},
+          {"id": "066_022", "extent": [3336000.0, -1888000.0, 3432000.0, -1792000.0], "carbon": "066/022/2025/dep_s2_agc_066_022_2025_carbon.tif", "status": "066/022/2025/dep_s2_agc_066_022_2025_status.tif"},
+          {"id": "066_023", "extent": [3336000.0, -1792000.0, 3432000.0, -1696000.0], "carbon": "066/023/2025/dep_s2_agc_066_023_2025_carbon.tif", "status": "066/023/2025/dep_s2_agc_066_023_2025_status.tif"},
+          {"id": "067_016", "extent": [3432000.0, -2464000.0, 3528000.0, -2368000.0], "carbon": "067/016/2025/dep_s2_agc_067_016_2025_carbon.tif", "status": "067/016/2025/dep_s2_agc_067_016_2025_status.tif"},
+          {"id": "067_017", "extent": [3432000.0, -2368000.0, 3528000.0, -2272000.0], "carbon": "067/017/2025/dep_s2_agc_067_017_2025_carbon.tif", "status": "067/017/2025/dep_s2_agc_067_017_2025_status.tif"},
+          {"id": "067_019", "extent": [3432000.0, -2176000.0, 3528000.0, -2080000.0], "carbon": "067/019/2025/dep_s2_agc_067_019_2025_carbon.tif", "status": "067/019/2025/dep_s2_agc_067_019_2025_status.tif"},
+          {"id": "067_020", "extent": [3432000.0, -2080000.0, 3528000.0, -1984000.0], "carbon": "067/020/2025/dep_s2_agc_067_020_2025_carbon.tif", "status": "067/020/2025/dep_s2_agc_067_020_2025_status.tif"},
+          {"id": "067_021", "extent": [3432000.0, -1984000.0, 3528000.0, -1888000.0], "carbon": "067/021/2025/dep_s2_agc_067_021_2025_carbon.tif", "status": "067/021/2025/dep_s2_agc_067_021_2025_status.tif"},
+          {"id": "067_022", "extent": [3432000.0, -1888000.0, 3528000.0, -1792000.0], "carbon": "067/022/2025/dep_s2_agc_067_022_2025_carbon.tif", "status": "067/022/2025/dep_s2_agc_067_022_2025_status.tif"},
+          {"id": "068_018", "extent": [3528000.0, -2272000.0, 3624000.0, -2176000.0], "carbon": "068/018/2025/dep_s2_agc_068_018_2025_carbon.tif", "status": "068/018/2025/dep_s2_agc_068_018_2025_status.tif"}
+        ]}
       }
     },
     "FSM": {

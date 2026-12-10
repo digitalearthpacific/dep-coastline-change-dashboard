@@ -72,13 +72,6 @@
   }
 }
 
-.mapStatus {
-  position: absolute;
-  background: white;
-  border: 1px solid #d7e0e7;
-  border-radius: 8px;
-}
-
 .mapPanel > .navigation {
   position: absolute;
   top: 24px;
@@ -129,15 +122,6 @@
       background: white;
     }
   }
-}
-
-.mapStatus {
-  top: 20px;
-  right: 20px;
-  max-width: 220px;
-  margin: 0;
-  padding: 8px 12px;
-  font-size: 13px;
 }
 
 .mapPanel > .legend {
@@ -229,8 +213,5 @@
   .panel {
     border-left: 0;
     border-top: 1px solid #d7e0e7;
-  }
-  .mapStatus {
-    top: 115px;
   }
 }

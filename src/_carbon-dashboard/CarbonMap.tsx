@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Flex, IconButton, Text, Tooltip } from '@radix-ui/themes'
 import { ChevronDownIcon, ChevronRightIcon } from '@radix-ui/react-icons'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -14,13 +14,12 @@ import type { Style } from 'ol/layer/WebGLTile.js'
 import { register } from 'ol/proj/proj4.js'
 import GeoTIFF from 'ol/source/GeoTIFF.js'
 import VectorSource from 'ol/source/Vector.js'
-import { unByKey } from 'ol/Observable.js'
 import proj4 from 'proj4'
 import RefreshIcon from '../assets/RefreshIcon'
 import mapStyles from '../components/MainMap/MainMap.module.scss'
 import legendStyles from '../components/MapLegend/MapLegend.module.scss'
 import { carbonCatalog, landBoundaryUrl } from './catalog'
-import type { CarbonTile, LandBoundary } from './catalog'
+import type { CarbonYear, LandBoundary } from './catalog'
 import styles from './CarbonDashboard.module.scss'
 
 const projection = 'EPSG:3832'
@@ -56,15 +55,14 @@ const colorStyle: Style = {
 }
 
 export function CarbonMap({
-  tiles,
+  selection,
   boundary,
 }: {
-  tiles?: readonly CarbonTile[]
+  selection?: CarbonYear
   boundary: LandBoundary
 }) {
   const target = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Map | null>(null)
-  const [hasRasterError, setHasRasterError] = useState(false)
 
   const zoom = (delta: number) => {
     const view = mapRef.current?.getView()
@@ -116,9 +114,10 @@ export function CarbonMap({
   }, [boundary])
 
   useEffect(() => {
-    setHasRasterError(false)
     const map = mapRef.current
-    if (!map || !tiles) return
+    if (!map || !selection) return
+    const { release, tiles } = selection
+    const { rasterBaseUrl } = carbonCatalog.releases[release]
     const request = new AbortController()
     const loader = (url: string, headers: HeadersInit, signal: AbortSignal) =>
       fetch(url, { headers, signal: AbortSignal.any([signal, request.signal]) })
@@ -131,7 +130,7 @@ export function CarbonMap({
         transition: 0,
         sourceOptions: { allowFullFile: false, maxRanges: 0, blockSize: 65536, cacheSize: 16 },
         sources: [tile.carbon, tile.status].map((path) => ({
-          url: new URL(path, carbonCatalog.rasterBaseUrl).href,
+          url: new URL(path, rasterBaseUrl).href,
           loader,
         })),
       })
@@ -144,24 +143,15 @@ export function CarbonMap({
         entries.filter((entry) => intersects(viewport, entry.extent)).map((entry) => entry.source),
       style: colorStyle,
     })
-    const keys = entries.flatMap(({ source }) => [
-      source.on('change', () => {
-        if (!request.signal.aborted && source.getState() === 'error') setHasRasterError(true)
-      }),
-      source.on('tileloaderror', () => {
-        if (!request.signal.aborted) setHasRasterError(true)
-      }),
-    ])
     map.addLayer(layer)
 
     return () => {
       request.abort()
-      unByKey(keys)
       map.removeLayer(layer)
       layer.dispose()
       for (const { source } of entries) source.dispose()
     }
-  }, [tiles])
+  }, [selection])
 
   return (
     <>
@@ -214,7 +204,7 @@ export function CarbonMap({
             title='Toggle attribution'
           />
           <div className='maplibregl-ctrl-attrib-inner'>
-            {tiles && (
+            {selection && (
               <>
                 <a href={rasterCredit.url}>{rasterCredit.label}</a>
                 {' · '}
@@ -224,12 +214,7 @@ export function CarbonMap({
           </div>
         </details>
       </div>
-      {tiles && hasRasterError && (
-        <p role='status' className={styles.mapStatus}>
-          Some carbon tiles could not load.
-        </p>
-      )}
-      {tiles && (
+      {selection && (
         <details open className={`${legendStyles.mapLegendContainer} ${styles.legend}`}>
           <summary>
             <Text size='2' weight='bold'>

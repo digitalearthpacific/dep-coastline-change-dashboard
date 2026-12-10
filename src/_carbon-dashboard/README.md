@@ -4,17 +4,17 @@ Vite builds the standalone page at `dist/carbon/index.html`. Serve the built
 directory as static files. The page and its link to Coastline work at the site
 root or under the repository path on GitHub Pages.
 
-[`data/catalog.json`](data/catalog.json) is the release configuration. The
-inventory URL points to the published STAC GeoParquet used to build the tile list.
+[`data/catalog.json`](data/catalog.json) pairs each country's available years
+with an AGC release and its tiles. Each release lists the source inventory,
+raster base URL and published country totals URL. Fiji uses AGC `0-1-3` for
+2022 and 2024 and `0-1-4` for 2025. The 2025 rasters use staging GeoMAD
+`1.0.0b5` as their input.
 Tile extents come from `proj:bbox` in WGS 84 / PDC Mercator (EPSG:3832). Each
-entry contains the carbon and status asset paths from that STAC item. Keep those
-paths paired. The same file lists the years shown in the panel. To change
-release or host, update the release, inventory URL,
-raster base URL, country/year entries, and totals URL together. Raster hosts
-must allow browser CORS and single byte-range GET requests.
+tile lists the carbon and status asset paths from the same STAC Item. Raster
+hosts must allow browser CORS and single byte-range GET requests.
 
-The map works independently of the country summary. It reads native carbon and
-status bands together. Modelled carbon and NDVI-assumed zero use the density
+The map and summary use the same country, year and release selection. The map
+reads native carbon and status bands together. Modelled carbon and NDVI-assumed zero use the density
 ramp, including white for valid zero. Unavailable inputs use grey. Unknown
 classification, water, and pixels outside coverage are transparent.
 
