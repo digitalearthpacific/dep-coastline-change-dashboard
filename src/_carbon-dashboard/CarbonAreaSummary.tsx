@@ -8,10 +8,9 @@ import { formatMetric } from './formatMetric'
 import styles from './CarbonDashboard.module.scss'
 
 const definitions = {
-  'Delivered area': 'Area within the delivered dataset boundary, including water.',
+  'Total area': 'Area within the country boundary, including any water inside that boundary.',
   'Classified area': 'Area with a carbon estimate. Unavailable coverage and water are excluded.',
-  Coverage:
-    'Classified area divided by the entire delivered area, including water. No extrapolation is applied.',
+  Coverage: 'Percentage of the total area with a carbon estimate.',
   'Mean carbon density': 'Included carbon stock divided by classified area.',
   'Estimated carbon stock':
     'Estimated carbon stored in living vegetation above ground within the classified area.',
@@ -63,7 +62,7 @@ export function CarbonAreaSummary({
         Area summary
       </Heading>
       <dl>
-        <Label name='Delivered area' />
+        <Label name='Total area' />
         <dd data-testid='delivered-area'>{formatMetric(summary?.polygon_area_ha, 'ha', 1)}</dd>
         <Label name='Classified area' />
         <dd data-testid='assessed-area'>{formatMetric(summary?.assessed_area_ha, 'ha', 1)}</dd>
