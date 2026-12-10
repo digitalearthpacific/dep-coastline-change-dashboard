@@ -1,0 +1,217 @@
+@use '../styles/mixins' as *;
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr);
+  min-height: 100dvh;
+}
+
+.mapPanel {
+  --legend-left: var(--space-5, 24px);
+  // Leave room for the scale and compact attribution on the same row.
+  --legend-width: min(
+    calc(250px + 2 * var(--space-3, 16px)),
+    calc(100% - var(--legend-left) - 184px)
+  );
+
+  position: relative;
+  min-width: 0;
+  background: #e7ecf0;
+
+  @include mobile-only {
+    --legend-left: var(--space-4, 16px);
+  }
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #e7ecf0;
+}
+
+.scale {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+
+  .mapPanel:has(> .legend) & {
+    left: calc(var(--legend-left) + var(--legend-width) + 10px);
+  }
+
+  > div {
+    box-sizing: border-box;
+    padding: 0 5px;
+    border: solid #333;
+    border-width: 0 2px 2px;
+    background-color: rgb(255 255 255 / 75%);
+    color: #333;
+    font-size: 10px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+}
+
+.attribution :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
+  line-height: 16px;
+
+  > summary {
+    top: auto;
+    bottom: 0;
+  }
+
+  &[open] {
+    padding: 2px 28px 2px 8px;
+
+    > div {
+      display: block;
+    }
+
+    > summary {
+      background-color: rgb(0 0 0 / 5%);
+    }
+  }
+}
+
+.mapPanel > .navigation {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 280px;
+  max-width: calc(100% - 48px);
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.mapPanel > .controls {
+  right: var(--navigation-control-margin-right);
+
+  @include mobile-only {
+    top: 10px;
+  }
+
+  @media (max-width: 352px) {
+    top: 296px;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+}
+
+.controls .zoomControls button {
+  &:not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  // Radix provides the zoom help for both hover and focus.
+  &:hover::before,
+  &:hover::after {
+    content: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .attribution :global(.maplibregl-ctrl-attrib.maplibregl-compact)[open] {
+    padding: 2px 24px 2px 0;
+
+    // Open the credits above the icon when the bottom row is narrow.
+    > div {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 4px);
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: white;
+    }
+  }
+}
+
+.mapPanel > .legend {
+  top: auto;
+  bottom: 10px;
+  left: var(--legend-left);
+  width: var(--legend-width);
+  box-sizing: border-box;
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] .collapsedChevron,
+  &:not([open]) .expandedChevron {
+    display: none;
+  }
+}
+
+.gradient {
+  height: 14px;
+  margin-bottom: var(--space-1, 4px);
+  border: 1px solid var(--gray-6, #d9d9d9);
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.unavailableSwatch {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #b3c1ca;
+  flex-shrink: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+  padding: 22px;
+  border-left: 1px solid #d7e0e7;
+  background: white;
+}
+
+.results {
+  @include app-card;
+  padding: var(--space-4, 16px);
+  border-color: #d7e0e7;
+  background: #f7fafc;
+
+  dt {
+    font-size: 12px;
+    color: #4b6475;
+    margin-top: 12px;
+  }
+  dd {
+    margin: 2px 0;
+    font-weight: 600;
+    font-size: 17px;
+  }
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .content {
+    display: block;
+  }
+  .mapPanel {
+    height: min(65dvh, 520px);
+    // Keep the wrapped legend below the country picker on short screens.
+    min-height: 460px;
+  }
+  .panel {
+    border-left: 0;
+    border-top: 1px solid #d7e0e7;
+  }
+}
