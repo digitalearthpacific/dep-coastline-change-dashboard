@@ -1,26 +1,27 @@
 import { useState } from 'react'
-import { Button, Flex, Heading, Link, Text } from '@radix-ui/themes'
+import { Button, Flex, Grid, Heading, Text } from '@radix-ui/themes'
 import { DashboardNavigation } from '../components/SearchBar/DashboardNavigation'
 import { PACIFIC_COUNTRIES_NAMES as countries } from '../library/constants/constants'
 import commonStyles from '../styles/common.module.scss'
 import { CarbonAreaSummary } from './CarbonAreaSummary'
+import { CarbonHelp } from './CarbonHelp'
 import { CarbonMap } from './CarbonMap'
 import { availableYears, carbonCatalog } from './catalog'
 import styles from './CarbonDashboard.module.scss'
 
 export function CarbonDashboard() {
   const [country, setCountry] = useState('FJI')
-  const [preferredYear, setPreferredYear] = useState('')
+  const [preferredYear, setPreferredYear] = useState('2024')
   const selected = carbonCatalog.countries[country]
   const countryName = countries.find(({ id }) => id === country)?.name ?? country
-  const years = availableYears(country)
+  const years = availableYears(selected)
   const year = years.includes(preferredYear) ? preferredYear : (years[0] ?? '')
   const selection = selected.years?.[year]
 
   return (
     <main className={styles.content}>
       <div className={styles.mapPanel}>
-        <CarbonMap selection={selection} boundary={selected.landBoundary} />
+        <CarbonMap year={year} extent={selected.extent} />
         <DashboardNavigation
           product='carbon'
           otherProductHref='../'
@@ -35,23 +36,25 @@ export function CarbonDashboard() {
         <header className={commonStyles.appCard}>
           <Flex direction='column' gap='2'>
             <Heading as='h1' size='7'>
-              Aboveground Carbon: {countryName}
+              Aboveground Carbon
             </Heading>
             <Text as='div' size='3' color='gray'>
-              Explore estimated carbon stored in vegetation above ground.
+              Explore carbon stored in aboveground vegetation.
             </Text>
-            <Link
-              href='https://drive.google.com/uc?export=download&id=1UE8daUrzEtq-_jGJq3aqnRzeShoYTTgY'
-              size='2'
+            <Heading as='h2' id='map-year' size='3' mt='2'>
+              Map year
+            </Heading>
+            <Grid
+              columns='5'
+              gap='6px'
+              role='group'
+              aria-labelledby='map-year'
+              className={styles.years}
             >
-              Download white paper
-            </Link>
-            <Flex role='group' aria-label='Year' wrap='wrap' gap='2'>
               {carbonCatalog.years.map((value) => (
                 <Button
                   key={value}
                   type='button'
-                  size='1'
                   variant={value === year ? 'solid' : 'outline'}
                   disabled={!years.includes(value)}
                   aria-pressed={value === year}
@@ -60,20 +63,16 @@ export function CarbonDashboard() {
                   {value}
                 </Button>
               ))}
-            </Flex>
-            {!selection && (
-              <Text as='div' role='status' size='2' color='gray'>
-                Carbon data unavailable
-              </Text>
-            )}
+            </Grid>
           </Flex>
         </header>
         <CarbonAreaSummary
-          key={`${country}/${year}`}
           country={country}
+          countryName={countryName}
           year={year}
           release={selection?.release}
         />
+        <CarbonHelp />
       </aside>
     </main>
   )

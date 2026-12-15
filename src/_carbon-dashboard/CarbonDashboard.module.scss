@@ -7,19 +7,22 @@
 }
 
 .mapPanel {
+  --controls-bottom: 44px;
+  --navigation-control-margin-bottom: calc(var(--controls-bottom) + 36px);
   --legend-left: var(--space-5, 24px);
-  // Leave room for the scale and compact attribution on the same row.
+  // Leave room for the scale and navigation controls on the same row.
+  --legend-right: 194px;
   --legend-width: min(
     calc(250px + 2 * var(--space-3, 16px)),
-    calc(100% - var(--legend-left) - 184px)
+    calc(100% - var(--legend-left) - var(--legend-right))
   );
 
   position: relative;
   min-width: 0;
-  background: #e7ecf0;
 
   @include mobile-only {
     --legend-left: var(--space-4, 16px);
+    --legend-right: 136px;
   }
 }
 
@@ -29,47 +32,19 @@
   background: #e7ecf0;
 }
 
-.scale {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-
-  .mapPanel:has(> .legend) & {
-    left: calc(var(--legend-left) + var(--legend-width) + 10px);
-  }
-
-  > div {
-    box-sizing: border-box;
-    padding: 0 5px;
-    border: solid #333;
-    border-width: 0 2px 2px;
-    background-color: rgb(255 255 255 / 75%);
-    color: #333;
-    font-size: 10px;
-    line-height: 20px;
-    white-space: nowrap;
-  }
+.map :global(.maplibregl-ctrl-bottom-left) {
+  left: calc(var(--legend-left) + var(--legend-width));
 }
 
-.attribution :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
-  line-height: 16px;
+// Keep zoom directly above reset, independent of the attribution height.
+.map :global(.maplibregl-ctrl-group) {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
 
-  > summary {
-    top: auto;
-    bottom: 0;
-  }
-
-  &[open] {
-    padding: 2px 28px 2px 8px;
-
-    > div {
-      display: block;
-    }
-
-    > summary {
-      background-color: rgb(0 0 0 / 5%);
-    }
-  }
+.mapPanel:has(.controls button + button) {
+  --navigation-control-margin-bottom: calc(var(--controls-bottom) + 72px);
 }
 
 .mapPanel > .navigation {
@@ -77,51 +52,21 @@
   top: 24px;
   left: 24px;
   width: 280px;
-  max-width: calc(100% - 48px);
+  max-width: calc(100% - 88px);
   box-sizing: border-box;
   border-radius: 8px;
 }
 
+// Radix renders the menu in a portal outside the navigation element.
+:global(.rt-DropdownMenuRadioItem) {
+  height: auto;
+  min-height: var(--base-menu-item-height);
+  padding-block: 6px;
+}
+
 .mapPanel > .controls {
-  right: var(--navigation-control-margin-right);
-
-  @include mobile-only {
-    top: 10px;
-  }
-
-  @media (max-width: 352px) {
-    top: 296px;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-  }
-}
-
-.controls .zoomControls button {
-  &:not(:focus-visible) {
-    box-shadow: none;
-  }
-
-  // Radix provides the zoom help for both hover and focus.
-  &:hover::before,
-  &:hover::after {
-    content: none;
-  }
-}
-
-@media (max-width: 1000px) {
-  .attribution :global(.maplibregl-ctrl-attrib.maplibregl-compact)[open] {
-    padding: 2px 24px 2px 0;
-
-    // Open the credits above the icon when the bottom row is narrow.
-    > div {
-      position: absolute;
-      right: 0;
-      bottom: calc(100% + 4px);
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: white;
-    }
-  }
+  top: auto;
+  bottom: var(--controls-bottom);
 }
 
 .mapPanel > .legend {
@@ -174,23 +119,101 @@
   padding: 22px;
   border-left: 1px solid #d7e0e7;
   background: white;
+
+  // Switching summary modes must not resize the map on short screens.
+  @include desktop-only {
+    box-sizing: border-box;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
+.years button {
+  --accent-9: var(--blue-11);
+  --accent-10: var(--blue-12);
+  --accent-a8: var(--blue-11);
+  height: 36px;
+  padding-inline: var(--space-1);
+
+  &:disabled {
+    background: var(--gray-3);
+    color: var(--gray-11);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--blue-12);
+    outline-offset: 2px;
+  }
 }
 
 .results {
   @include app-card;
-  padding: var(--space-4, 16px);
+  padding: 0;
   border-color: #d7e0e7;
-  background: #f7fafc;
 
-  dt {
-    font-size: 12px;
-    color: #4b6475;
-    margin-top: 12px;
+  &[data-mode='custom'] {
+    --mode-color: #46811d;
+    --context-color: #f4faee;
   }
+
+  dl,
+  p {
+    margin: 0;
+    padding: var(--space-4);
+  }
+
+  p {
+    color: var(--gray-11);
+    font-size: var(--font-size-2);
+  }
+
   dd {
-    margin: 2px 0;
+    min-height: 1lh;
+    margin: 0;
     font-weight: 600;
     font-size: 17px;
+
+    &:last-child {
+      font-size: var(--font-size-5);
+      font-weight: 700;
+    }
+  }
+}
+
+.modes {
+  padding: var(--space-1);
+
+  button {
+    padding: var(--space-2) var(--space-1);
+    min-height: 40px;
+    border-radius: 5px;
+    color: var(--gray-11);
+    font-weight: 600;
+    cursor: pointer;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
+    &[aria-checked='true'] {
+      color: var(--white);
+      background: var(--mode-color, var(--blue-11));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--blue-12);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.context {
+  background: var(--context-color, var(--blue-2));
+
+  span {
+    flex-shrink: 0;
+    font-weight: 600;
   }
 }
 
@@ -198,17 +221,129 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
+  color: #4b6475;
+  font-size: 13px;
+
+  &:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+
+  &:last-of-type {
+    border-top: 1px solid var(--gray-5);
+    padding-top: var(--space-3);
+  }
 }
 
-@media (max-width: 760px) {
+.help {
+  @include app-card;
+  padding-bottom: var(--space-1);
+  font-size: var(--font-size-2);
+  line-height: var(--line-height-2);
+
+  a {
+    color: var(--blue-11);
+  }
+
+  details + details,
+  a {
+    border-top: 1px solid var(--gray-5);
+  }
+
+  summary,
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 34px;
+    cursor: pointer;
+
+    @include mobile-only {
+      min-height: 44px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--blue-12);
+      outline-offset: 1px;
+    }
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+
+    &:last-child {
+      margin-left: auto;
+    }
+  }
+
+  details[open] summary svg:last-child {
+    transform: rotate(90deg);
+  }
+
+  h3,
+  dt {
+    margin: var(--space-2) 0 var(--space-1);
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  p,
+  dl,
+  dd {
+    margin: 0 0 var(--space-3);
+    color: var(--gray-11);
+  }
+}
+
+@media (max-width: 1400px) {
+  .mapPanel {
+    --controls-bottom: 64px;
+  }
+  .map :global(.maplibregl-ctrl-attrib-inner) {
+    white-space: normal !important;
+  }
+  .map :global(.maplibregl-ctrl-attrib-button) {
+    top: auto;
+    bottom: 0;
+  }
+}
+
+// Leave room for the 120px scale bar and its margin beside the credits.
+@media (min-width: 1100px) {
+  .map :global(.maplibregl-ctrl-bottom-right) {
+    max-width: calc(100% - var(--legend-left) - var(--legend-width) - 130px);
+  }
+}
+
+// Only give expanded credits their own row when space is tight.
+@media (width < 1100px) {
+  .mapPanel:has(:global(.maplibregl-compact-show)) {
+    > .legend {
+      bottom: var(--controls-bottom);
+    }
+    .map :global(.maplibregl-ctrl-bottom-left) {
+      bottom: calc(var(--controls-bottom) - 10px);
+    }
+  }
+}
+
+@include mobile-only {
   .content {
     display: block;
   }
   .mapPanel {
     height: min(65dvh, 520px);
-    // Keep the wrapped legend below the country picker on short screens.
-    min-height: 460px;
+    // Leave enough room below the picker to fit Fiji above the imagery cutoff.
+    min-height: 510px;
+  }
+  .mapPanel > .legend {
+    padding-block: var(--space-2);
   }
   .panel {
     border-left: 0;

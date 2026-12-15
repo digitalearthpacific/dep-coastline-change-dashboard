@@ -1,30 +1,52 @@
-import { useEffect, useRef } from 'react'
-import { Flex, IconButton, Text, Tooltip } from '@radix-ui/themes'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Flex, IconButton, Popover, Text, Tooltip } from '@radix-ui/themes'
 import { ChevronDownIcon, ChevronRightIcon } from '@radix-ui/react-icons'
+import Map, {
+  AttributionControl,
+  Layer,
+  NavigationControl,
+  ScaleControl,
+  Source,
+} from 'react-map-gl/maplibre'
+import type { MapRef } from 'react-map-gl/maplibre'
+import type { StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import Map from 'ol/Map.js'
-import View from 'ol/View.js'
-import { ScaleLine } from 'ol/control.js'
-import { intersects } from 'ol/extent.js'
-import GeoJSON from 'ol/format/GeoJSON.js'
-import { zoomByDelta } from 'ol/interaction/Interaction.js'
-import VectorLayer from 'ol/layer/Vector.js'
-import WebGLTileLayer from 'ol/layer/WebGLTile.js'
-import type { Style } from 'ol/layer/WebGLTile.js'
-import { register } from 'ol/proj/proj4.js'
-import GeoTIFF from 'ol/source/GeoTIFF.js'
-import VectorSource from 'ol/source/Vector.js'
 import proj4 from 'proj4'
+import { BASE_MAPS, MAP_STYLE, NAVIGATION_CONTROL_STYLE } from '../library/constants'
+import { getBaseMapStyle, findFirstLabelLayerId } from '../library/utils'
+import type { MapStyleType } from '../library/types'
+import useResponsive from '../hooks/useResponsive'
 import RefreshIcon from '../assets/RefreshIcon'
+import { LayersIcon } from '../assets/LayersIcon'
 import mapStyles from '../components/MainMap/MainMap.module.scss'
+import baseStyles from '../components/BaseMapPopup/BaseMapPopup.module.scss'
 import legendStyles from '../components/MapLegend/MapLegend.module.scss'
-import { carbonCatalog, landBoundaryUrl } from './catalog'
-import type { CarbonYear, LandBoundary } from './catalog'
+import { carbonCatalog } from './catalog'
 import styles from './CarbonDashboard.module.scss'
 
-const projection = 'EPSG:3832'
-proj4.defs(projection, '+proj=merc +lon_0=150 +datum=WGS84 +units=m +no_defs')
-register(proj4)
+// MapLibre requests 256 px tiles one matrix level above the rounded display zoom.
+const minZoom = 3.5
+const mobilePadding = { top: 282, bottom: 76, left: 18, right: 45 }
+const desktopPadding = { top: 24, bottom: 42, left: 324, right: 75 }
+
+// Keep EPSG:3832 country extents continuous across 180°.
+const pacific = proj4('+proj=merc +lon_0=150 +datum=WGS84 +units=m +no_defs +over')
+function bounds([west, south, east, north]: number[]): [[number, number], [number, number]] {
+  return [pacific.inverse([west, south]), pacific.inverse([east, north])]
+}
+
+const hasLabels = !!import.meta.env.COASTLINE_APP_MAP_TILER_API_KEY
+const satellite = BASE_MAPS[0].styleUrl
+const imagery: StyleSpecification = {
+  version: 8,
+  sources: {
+    esri_world_imagery: {
+      ...satellite.sources.esri_world_imagery,
+      tiles: [...satellite.sources.esri_world_imagery.tiles],
+    },
+  },
+  layers: [{ ...satellite.layers[0] }],
+}
 
 const ramp = [
   [0, '#ffffff'],
@@ -34,188 +56,152 @@ const ramp = [
   [300, '#004529'],
 ] as const
 const unavailableColor = '#919191'
-const boundaryCredit = carbonCatalog.boundarySource.credit
 const rasterCredit = carbonCatalog.rasterCredit
-const colorStyle: Style = {
-  color: [
-    'match',
-    ['band', 2],
-    0,
-    'transparent',
-    255,
-    'transparent',
-    7,
-    '#ffffff',
-    5,
-    'transparent',
-    4,
-    ['interpolate', ['linear'], ['band', 1], ...ramp.flat()],
-    unavailableColor,
-  ],
-}
 
-export function CarbonMap({
-  selection,
-  boundary,
-}: {
-  selection?: CarbonYear
-  boundary: LandBoundary
-}) {
-  const target = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<Map | null>(null)
-
-  const zoom = (delta: number) => {
-    const view = mapRef.current?.getView()
-    if (view) zoomByDelta(view, delta)
-  }
-
-  useEffect(() => {
-    if (!target.current) return
-    const map = new Map({
-      target: target.current,
-      view: new View({ projection, maxResolution: 50000, minResolution: 5 }),
-      controls: [new ScaleLine({ className: styles.scale, maxWidth: 120 })],
-      maxTilesLoading: 10,
-    })
-    mapRef.current = map
-
-    return () => {
-      mapRef.current = null
-      map.dispose()
-    }
-  }, [])
-
-  useEffect(() => {
-    const map = mapRef.current
+export function CarbonMap({ year, extent }: { year: string; extent: number[] }) {
+  const ref = useRef<MapRef>(null)
+  const attributionInitialized = useRef(false)
+  const { isMobileWidth } = useResponsive()
+  const [base, setBase] = useState<MapStyleType>('satellite')
+  const [label, setLabel] = useState<string>()
+  const retry = useRef<number | undefined>(undefined)
+  // Replace the raster source on year changes so old tiles cannot linger.
+  const id = `carbon-${year}`
+  const tiles = [
+    `https://ows.staging.digitalearthpacific.io/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=dep_s2_agc&STYLE=carbon&FORMAT=image/png&TILEMATRIXSET=WholeWorld_WebMercator&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}&TIME=${year}-01-01`,
+  ]
+  const padding = isMobileWidth ? mobilePadding : desktopPadding
+  const fit = useCallback(() => {
+    const map = ref.current
     if (!map) return
-    const source = new VectorSource({
-      url: landBoundaryUrl(boundary.file),
-      format: new GeoJSON(),
-      wrapX: false,
-    })
-    const outline = new VectorLayer({
-      source,
-      zIndex: 1,
-      style: {
-        'stroke-color': getComputedStyle(document.documentElement)
-          .getPropertyValue('--blue-9')
-          .trim(),
-        'stroke-width': 1,
-      },
-    })
-    map.addLayer(outline)
-    fitCountry(map, boundary)
+    map.resize()
+    const countryBounds = bounds(extent)
+    // Fit wide island groups below the picker when this gives them more room.
+    const beside = map.cameraForBounds(countryBounds, { padding })
+    const below =
+      !isMobileWidth &&
+      map.cameraForBounds(countryBounds, { padding: { top: 275, bottom: 192, left: 24, right: 57 } })
+    const camera = below && beside && (below.zoom ?? 0) > (beside.zoom ?? 0) ? below : beside
+    if (camera) map.jumpTo(camera)
+  }, [extent, padding, isMobileWidth])
 
-    return () => {
-      map.removeLayer(outline)
-      outline.dispose()
-      source.dispose()
-    }
-  }, [boundary])
+  // MapLibre initialises asynchronously. Fit when the map attaches or the country fit changes.
+  const setMap = useCallback(
+    (map: MapRef | null) => {
+      ref.current = map
+      if (map) fit()
+    },
+    [fit],
+  )
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map || !selection) return
-    const { release, tiles } = selection
-    const { rasterBaseUrl } = carbonCatalog.releases[release]
-    const request = new AbortController()
-    const loader = (url: string, headers: HeadersInit, signal: AbortSignal) =>
-      fetch(url, { headers, signal: AbortSignal.any([signal, request.signal]) })
-    const entries = tiles.map((tile) => {
-      const source = new GeoTIFF({
-        projection,
-        normalize: false,
-        interpolate: false,
-        wrapX: false,
-        transition: 0,
-        sourceOptions: { allowFullFile: false, maxRanges: 0, blockSize: 65536, cacheSize: 16 },
-        sources: [tile.carbon, tile.status].map((path) => ({
-          url: new URL(path, rasterBaseUrl).href,
-          loader,
-        })),
-      })
-      return { extent: tile.extent, source }
-    })
-
-    const layer = new WebGLTileLayer({
-      cacheSize: 256,
-      sources: (viewport) =>
-        entries.filter((entry) => intersects(viewport, entry.extent)).map((entry) => entry.source),
-      style: colorStyle,
-    })
-    map.addLayer(layer)
-
     return () => {
-      request.abort()
-      map.removeLayer(layer)
-      layer.dispose()
-      for (const { source } of entries) source.dispose()
+      window.clearTimeout(retry.current)
+      retry.current = undefined
     }
-  }, [selection])
+  }, [year, extent])
 
   return (
     <>
-      <div
-        ref={target}
-        role='region'
-        aria-label='Aboveground carbon map'
-        tabIndex={0}
-        className={styles.map}
-      />
+      <div className={styles.map} role='region' aria-label='Aboveground carbon map'>
+        <Map
+          ref={setMap}
+          style={MAP_STYLE}
+          mapStyle={hasLabels ? getBaseMapStyle(base) : imagery}
+          initialViewState={{ bounds: bounds(extent), fitBoundsOptions: { padding } }}
+          minZoom={2}
+          maxZoom={17}
+          attributionControl={false}
+          onRender={({ target }) => {
+            // MapLibre opens compact attribution as soon as the first credits arrive.
+            if (attributionInitialized.current) return
+            const attribution = target
+              .getContainer()
+              .querySelector<HTMLDetailsElement>('.maplibregl-ctrl-attrib.maplibregl-compact')
+            if (!attribution) return
+            attributionInitialized.current = true
+            if (attribution.open) attribution.querySelector('summary')?.click()
+          }}
+          onStyleData={({ target }) => {
+            if (hasLabels && target.getStyle())
+              setLabel(
+                target.getLayer('place-labels') ? 'place-labels' : findFirstLabelLayerId(target),
+              )
+          }}
+          onError={(event) => {
+            console.error(event.error)
+            if ('sourceId' in event && event.sourceId === id && retry.current === undefined) {
+              // Coalesce tile failures into one retry per selection.
+              retry.current = window.setTimeout(() => ref.current?.refreshTiles(id), 1000)
+            }
+          }}
+        >
+          <AttributionControl position='bottom-right' compact />
+          <ScaleControl position='bottom-left' maxWidth={isMobileWidth ? 70 : 120} />
+          <NavigationControl
+            position='bottom-right'
+            showCompass={false}
+            style={NAVIGATION_CONTROL_STYLE}
+          />
+          {year && (
+            <Source
+              key={id}
+              id={id}
+              type='raster'
+              tileSize={256}
+              tiles={tiles}
+              minzoom={4}
+              maxzoom={14}
+              attribution={`<a href="${rasterCredit.url}">${rasterCredit.label}</a>`}
+            >
+              <Layer
+                id={id}
+                type='raster'
+                beforeId={label}
+                minzoom={minZoom}
+                paint={{ 'raster-opacity': 1, 'raster-fade-duration': 0 }}
+              />
+            </Source>
+          )}
+        </Map>
+      </div>
       <div className={`${mapStyles.customMapTools} ${styles.controls}`}>
-        <div className={`maplibregl-ctrl maplibregl-ctrl-group ${styles.zoomControls}`}>
-          <Tooltip content='Zoom In' side='left'>
-            <button
-              type='button'
-              className='maplibregl-ctrl-zoom-in'
-              aria-label='Zoom in'
-              onClick={() => zoom(1)}
-            >
-              <span className='maplibregl-ctrl-icon' aria-hidden='true' />
-            </button>
-          </Tooltip>
-          <Tooltip content='Zoom Out' side='left'>
-            <button
-              type='button'
-              className='maplibregl-ctrl-zoom-out'
-              aria-label='Zoom out'
-              onClick={() => zoom(-1)}
-            >
-              <span className='maplibregl-ctrl-icon' aria-hidden='true' />
-            </button>
-          </Tooltip>
-        </div>
         <Tooltip content='Reset to country view' side='left'>
-          <IconButton
-            aria-label='Reset to country view'
-            onClick={() => {
-              if (mapRef.current) fitCountry(mapRef.current, boundary)
-            }}
-          >
+          <IconButton aria-label='Reset to country view' onClick={fit}>
             <RefreshIcon />
           </IconButton>
         </Tooltip>
+        {hasLabels && (
+          <Popover.Root>
+            <Popover.Trigger>
+              <IconButton aria-label='Change basemap'>
+                <LayersIcon />
+              </IconButton>
+            </Popover.Trigger>
+            <Popover.Content side='left' size='1'>
+              <Flex gap='2'>
+                {BASE_MAPS.map(({ key, thumbnail, label }) => (
+                  <Popover.Close key={key}>
+                    <button
+                      className={baseStyles.baseMapButton}
+                      aria-pressed={key === base}
+                      onClick={() => setBase(key)}
+                    >
+                      <img src={thumbnail} alt='' />
+                      {label}
+                    </button>
+                  </Popover.Close>
+                ))}
+              </Flex>
+            </Popover.Content>
+          </Popover.Root>
+        )}
       </div>
-      <div className={`maplibregl-ctrl-bottom-right ${styles.attribution}`}>
-        <details className='maplibregl-ctrl maplibregl-ctrl-attrib maplibregl-compact'>
-          <summary
-            className='maplibregl-ctrl-attrib-button'
-            aria-label='Toggle attribution'
-            title='Toggle attribution'
-          />
-          <div className='maplibregl-ctrl-attrib-inner'>
-            {selection && (
-              <>
-                <a href={rasterCredit.url}>{rasterCredit.label}</a>
-                {' · '}
-              </>
-            )}
-            <a href={boundaryCredit.url}>{boundaryCredit.label}</a>
-          </div>
-        </details>
-      </div>
-      {selection && (
-        <details open className={`${legendStyles.mapLegendContainer} ${styles.legend}`}>
+      {year && (
+        <details
+          open={!isMobileWidth}
+          className={`${legendStyles.mapLegendContainer} ${styles.legend}`}
+        >
           <summary>
             <Text size='2' weight='bold'>
               Legend
@@ -223,7 +209,7 @@ export function CarbonMap({
             <ChevronDownIcon className={styles.expandedChevron} aria-hidden='true' />
             <ChevronRightIcon className={styles.collapsedChevron} aria-hidden='true' />
           </summary>
-          <Flex direction='column' gap='2' mt='2'>
+          <Flex direction='column' gap={isMobileWidth ? '1' : '2'} mt='2'>
             <Text size='1' weight='bold'>
               Carbon density (t C/ha)
             </Text>
@@ -254,43 +240,4 @@ export function CarbonMap({
       )}
     </>
   )
-}
-
-function fitCountry(map: Map, boundary: LandBoundary) {
-  const view = map.getView()
-  const target = map.getTargetElement()
-  if (!target) return
-  const frame = target.getBoundingClientRect()
-  const overlayBounds = (selector: string) =>
-    target.parentElement?.querySelector(selector)?.getBoundingClientRect()
-  const navigation = overlayBounds(`.${styles.navigation}`)
-  const controls = overlayBounds(`.${styles.controls}`)
-  const legend = overlayBounds(`.${styles.legend}`)
-  let padding = [24, 24, 42, 24]
-  if (navigation && controls) {
-    const right = Math.max(24, frame.right - controls.left + 12)
-    const left = Math.max(navigation.right, legend?.right ?? 0) - frame.left + 12
-    const top = navigation.bottom - frame.top + 12
-    const bottom = legend ? Math.max(42, frame.bottom - legend.top + 12) : 42
-    const [minX, minY, maxX, maxY] = boundary.extent
-    const resolution = ([t, r, b, l]: number[]) => {
-      const width = frame.width - l - r
-      const height = frame.height - t - b
-      return width >= 48 && height >= 48
-        ? Math.max((maxX - minX) / width, (maxY - minY) / height)
-        : Infinity
-    }
-    // Fit beside or below the picker so small, widely spread islands stay visible.
-    const beside = [24, right, 42, left]
-    const below = [top, controls.bottom > frame.top + top ? right : 24, bottom, 24]
-    const fit = resolution(beside) < resolution(below) ? beside : below
-    if (
-      Number.isFinite(resolution(fit)) &&
-      (!legend || resolution(fit) <= 2 * resolution(padding))
-    ) {
-      padding = fit
-    }
-  }
-  view.cancelAnimations()
-  view.fit(boundary.extent, { padding })
 }
