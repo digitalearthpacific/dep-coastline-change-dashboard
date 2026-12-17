@@ -1,5 +1,7 @@
+import { DropdownMenu } from '@radix-ui/themes'
 import { useState, useEffect } from 'react'
-import { DashboardNavigation } from './DashboardNavigation'
+import { DashboardSelector } from './DashboardSelector'
+import styles from './SearchBar.module.scss'
 import { SEARCHBAR_INITIAL_VALUE } from '../../library/constants'
 import { useMapData } from '../../hooks/useGlobalContext'
 import usePrevious from '../../hooks/usePrevious'
@@ -39,19 +41,24 @@ export const SearchBar = ({
   }
 
   return (
-    <DashboardNavigation
-      product='coastline'
-      otherProductHref={`${import.meta.env.BASE_URL}carbon/`}
-      countries={countryApiData.map((country) => ({
-        id: country.properties.id,
-        name: getNameByCountryCode(country),
-      }))}
-      country={selectedCountryFeature?.properties.id ?? ''}
-      countryLabel={dropdownValue}
-      onCountryChange={(id) => {
-        const country = countryApiData.find((feature) => feature.properties.id === id)
-        if (country) handleSelectCountry(country)
-      }}
-    />
+    <DashboardSelector active='/' className={styles.coastline} countryLabel={dropdownValue}>
+      <DropdownMenu.RadioGroup
+        value={dropdownValue}
+        aria-label='Select a location to explore coastline changes'
+      >
+        {countryApiData.map((country) => {
+          const name = getNameByCountryCode(country)
+          return (
+            <DropdownMenu.RadioItem
+              key={country.properties.id}
+              value={name}
+              onSelect={() => handleSelectCountry(country)}
+            >
+              {name}
+            </DropdownMenu.RadioItem>
+          )
+        })}
+      </DropdownMenu.RadioGroup>
+    </DashboardSelector>
   )
 }
