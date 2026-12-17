@@ -38,7 +38,7 @@ const glossary = {
   'Sentinel-2': 'A European satellite mission that images Earth’s surface.',
   'Spatial resolution': 'The size of mapped grid cells, here 10 metres.',
   'Tonnes of carbon (t C)':
-    'A unit of carbon mass. Tonnes of carbon dioxide equivalent (t CO₂-e) compare greenhouse gases by their warming effect.',
+    'The unit used to express the estimated amount of carbon stored in living aboveground vegetation. One tonne of carbon equals 1,000 kg of carbon.',
   'Tonnes of carbon per hectare (t C/ha)': 'A unit of carbon density.',
   'Total area': definitions['Total area'],
   'Unavailable data': 'Missing estimates. These do not count as zero.',
