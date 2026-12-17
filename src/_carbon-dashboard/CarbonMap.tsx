@@ -27,7 +27,7 @@ import styles from './CarbonDashboard.module.scss'
 
 // MapLibre requests 256 px tiles one matrix level above the rounded display zoom.
 const minZoom = 3.5
-const carbonOpacity = 0.85
+const carbonOpacity = 1.0
 const desktopPadding = { top: 24, bottom: 42, left: 324, right: 75 }
 
 // Fit below the legend in portrait and beside it on short landscape screens.
