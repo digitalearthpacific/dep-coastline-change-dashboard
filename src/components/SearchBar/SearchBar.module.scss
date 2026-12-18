@@ -8,8 +8,10 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: var(--space-4, 16px);
-  gap: var(--space-3, 12px);
+  width: 280px;
+  box-sizing: border-box;
+  padding: 10px;
+  gap: var(--space-2);
   border-radius: var(--radius-4, 8px);
   background: var(--white, #fff);
   z-index: 1;
@@ -18,57 +20,100 @@
     0px 12px 32px -16px var(--gray-a5, rgba(0, 0, 0, 0.12)),
     0px 12px 60px 0px var(--gray-a3, rgba(0, 0, 0, 0.15));
 
+  img {
+    flex-shrink: 0;
+  }
+
   .searchInput {
     display: flex;
     flex-direction: column;
-    align-items: center;
     width: 100%;
-    gap: var(--space-3, 12px);
-  }
-
-  @include mobile-only {
-    position: relative;
-    left: 0;
-    top: 0;
-    width: 100%;
-    border-radius: 0;
-    box-sizing: border-box;
-  }
-
-  .logo {
-    width: 175px;
-    height: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-
-    @include mobile-only {
-      width: 220px;
-      align-self: center;
-    }
+    gap: inherit;
   }
 
   .dropdownButton {
     --accent-9: var(--white);
     --accent-10: var(--gray-3);
-    --accent-contrast: var(--gray-11);
+    --accent-contrast: var(--gray-12);
 
-    border: 1px solid var(--gray-6);
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
+    border: 1px solid #72828c;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+    height: auto;
+    min-height: 44px;
+    padding-block: var(--space-1);
+    text-align: left;
+    white-space: normal;
+    font-weight: 600;
 
-    @include mobile-only {
-      height: var(--space-7, 40px);
+    span:first-child {
+      font-size: var(--font-size-1);
+      line-height: var(--line-height-1);
+      font-weight: 400;
+      color: var(--gray-11);
+    }
+
+    svg {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
   }
 }
 
-.dropdownContent {
+.dropdownContent:global(.rt-DropdownMenuContent) {
   width: var(--radix-dropdown-menu-trigger-width);
-  height: 450px;
-  overflow-y: auto;
+  max-height: min(450px, var(--radix-dropdown-menu-content-available-height, 450px));
 
-  @include mobile-only {
-    width: calc(100vw - 32px);
+  :global(.rt-DropdownMenuRadioItem) {
+    height: auto;
+    min-height: var(--base-menu-item-height);
+    padding-block: 6px;
+  }
+}
+
+.searchBar .dropdownButton:focus-visible {
+  outline: 2px solid #102a3a;
+  outline-offset: 2px;
+}
+
+@mixin mobile-navigation {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  border-radius: 0;
+
+  @media (orientation: landscape) and (max-height: 480px) {
+    flex-direction: row;
+
+    .searchInput {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+@include mobile-only {
+  .searchBar {
+    @include mobile-navigation;
+  }
+}
+
+// Carbon also uses its mobile layout on wide phones in landscape.
+@media (pointer: coarse) and (max-height: 480px) {
+  .searchBar:not(.coastline) {
+    @include mobile-navigation;
+  }
+}
+
+// Preserve the original Coastline logo in exported results.
+:global(.is-exporting) .coastline {
+  width: auto;
+  padding: var(--space-4);
+
+  img {
+    width: 175px;
+    height: auto;
+    object-fit: contain;
   }
 }

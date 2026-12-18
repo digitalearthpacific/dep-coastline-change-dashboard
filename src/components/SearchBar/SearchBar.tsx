@@ -1,8 +1,7 @@
-import { Button, DropdownMenu, Text } from '@radix-ui/themes'
-import clsx from 'clsx'
+import { DropdownMenu } from '@radix-ui/themes'
 import { useState, useEffect } from 'react'
+import { DashboardSelector } from './DashboardSelector'
 import styles from './SearchBar.module.scss'
-import DEPLogo from '../../assets/DEP-logo.jpg'
 import { SEARCHBAR_INITIAL_VALUE } from '../../library/constants'
 import { useMapData } from '../../hooks/useGlobalContext'
 import usePrevious from '../../hooks/usePrevious'
@@ -42,29 +41,24 @@ export const SearchBar = ({
   }
 
   return (
-    <div className={clsx(styles.searchBar)}>
-      <img src={DEPLogo} alt='Digital Earth Pacific' className={styles.logo} />
-      <div className={clsx(styles.searchInput, 'hide-on-export')}>
-        <Text size='2'>Select a location to explore coastline changes</Text>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger>
-            <Button className={styles.dropdownButton}>
-              {dropdownValue}
-              <DropdownMenu.TriggerIcon />
-            </Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content className={styles.dropdownContent}>
-            {countryApiData.map((country) => (
-              <DropdownMenu.Item
-                key={country.properties.id}
-                onSelect={() => handleSelectCountry(country)}
-              >
-                {getNameByCountryCode(country)}
-              </DropdownMenu.Item>
-            ))}
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
-      </div>
-    </div>
+    <DashboardSelector active='/' className={styles.coastline} countryLabel={dropdownValue}>
+      <DropdownMenu.RadioGroup
+        value={dropdownValue}
+        aria-label='Select a location to explore coastline changes'
+      >
+        {countryApiData.map((country) => {
+          const name = getNameByCountryCode(country)
+          return (
+            <DropdownMenu.RadioItem
+              key={country.properties.id}
+              value={name}
+              onSelect={() => handleSelectCountry(country)}
+            >
+              {name}
+            </DropdownMenu.RadioItem>
+          )
+        })}
+      </DropdownMenu.RadioGroup>
+    </DashboardSelector>
   )
 }

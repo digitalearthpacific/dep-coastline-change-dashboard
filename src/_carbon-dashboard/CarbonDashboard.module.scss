@@ -1,0 +1,488 @@
+@use '../styles/mixins' as *;
+
+// Keep the results mounted so resizing the map preserves requests and calculations.
+.fullscreen {
+  .navigation,
+  .panel {
+    display: none;
+  }
+}
+
+.mapPanel {
+  --focus: #102a3a;
+  min-width: 0;
+
+  // Leave space for the continuous ramp beside the scale.
+  .desktop & {
+    --legend-width: min(274px, 100% - 218px);
+    --scale-control-margin-left: 10px;
+    .map :global(.maplibregl-ctrl-bottom-left) {
+      left: calc(var(--space-5) + var(--legend-width));
+      bottom: var(--credit-space, 0px);
+    }
+
+    // Allow for the optional basemap button in the stack below zoom.
+    --navigation-control-margin-bottom: 112px;
+    &:has(> .controls > button:nth-of-type(4)) {
+      --navigation-control-margin-bottom: 148px;
+    }
+  }
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #e7ecf0;
+
+  // Both Terra Draw tools have dashboard buttons instead of the plugin toolbar.
+  :global(.maplibregl-ctrl-group:has(.maplibregl-terradraw-add-control)),
+  :global(.maplibregl-ctrl-group:has(.maplibregl-terradraw-measure-add-linestring-button)) {
+    display: none;
+  }
+}
+
+.curtain {
+  --split: 50%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before,
+  span {
+    position: absolute;
+    left: var(--split);
+    background: white;
+    box-shadow: 0 0 4px #0007;
+  }
+
+  &::before {
+    content: '';
+    inset-block: 0;
+    width: 3px;
+    transform: translateX(-50%);
+  }
+
+  span {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: #00678b;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  // Extend the track by half a thumb on each side to match the raster split.
+  input {
+    position: absolute;
+    inset: 0 -22px;
+    margin: auto;
+    width: calc(100% + 44px);
+    height: 100%;
+    appearance: none;
+    opacity: 0;
+    touch-action: none;
+
+    &::-webkit-slider-runnable-track {
+      height: 100%;
+    }
+
+    @each $thumb in 'webkit-slider-thumb', 'moz-range-thumb' {
+      &::-#{$thumb} {
+        appearance: none;
+        pointer-events: auto;
+        cursor: ew-resize;
+        width: 44px;
+        height: 100%;
+      }
+    }
+  }
+}
+.desktop {
+  .mapPanel > .legend {
+    box-sizing: border-box;
+    width: var(--legend-width);
+    bottom: calc(10px + var(--credit-space, 0px));
+  }
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.gradient {
+  height: 14px;
+  margin-bottom: var(--space-1, 4px);
+  border: 1px solid var(--gray-6, #d9d9d9);
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.unavailableSwatch {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #b3c1ca;
+  flex-shrink: 0;
+}
+
+.results {
+  dl {
+    margin: var(--space-3) 0 0;
+  }
+
+  dd {
+    min-height: 1lh;
+    margin: 0;
+  }
+}
+
+.results[data-compare='true'] {
+  container-type: inline-size;
+
+  .context,
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 31% 31%;
+    column-gap: 0;
+    align-items: center;
+  }
+
+  dl {
+    row-gap: var(--space-3);
+  }
+
+  .metricLabel {
+    margin: 0;
+  }
+
+  dd {
+    text-align: right;
+  }
+
+  @container (width >= 440px) {
+    .metricLabel {
+      padding-right: var(--space-3);
+    }
+
+    dd:nth-last-child(-n + 2) {
+      align-self: stretch;
+      align-content: center;
+      border-top: 1px solid var(--gray-5);
+      padding-top: var(--space-3);
+    }
+  }
+
+  @container (width < 280px) {
+    dd:nth-last-child(-n + 2) {
+      font-size: var(--font-size-4);
+    }
+  }
+
+  @container (width < 440px) {
+    .context,
+    dl {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--space-1);
+    }
+
+    h2,
+    .metricLabel {
+      grid-column: 1 / -1;
+    }
+
+    .metricLabel:not(:first-child) {
+      margin-top: var(--space-2);
+    }
+  }
+}
+
+.areaTools button {
+  padding-inline: var(--space-1);
+  gap: var(--space-1);
+}
+
+.startPoint {
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #286211;
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-right: var(--space-1);
+
+  &:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+
+  &:last-of-type {
+    border-top: 1px solid var(--gray-5);
+    padding-top: var(--space-3);
+  }
+}
+
+// Keep results mounted while reading so requests and calculations continue uninterrupted.
+.panel:has(> .help) > :not(.help),
+.panel :has(> .help) > :not(.help) {
+  display: none;
+}
+
+// html2canvas-pro thickens rounded shadows and skips the selected radio outline.
+:global(.is-exporting) .panel {
+  .years [aria-pressed='false'],
+  [role='combobox'] {
+    box-shadow: none;
+    border: 1px solid var(--gray-a7);
+  }
+
+  .years [aria-pressed='false']:enabled {
+    border-color: var(--accent-a8);
+  }
+
+  // Radix pseudo-elements have already been cloned as nodes with inline styles.
+  [role='radio'] > html2canvaspseudoelement:last-child {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: inherit !important;
+    box-shadow: none !important;
+    border: 1px solid color-mix(in oklab, var(--gray-a5), var(--gray-5) 25%) !important;
+  }
+
+  [role='radio'][aria-checked='true'] > html2canvaspseudoelement:last-child {
+    border: 2px solid var(--accent-indicator) !important;
+  }
+
+  [role='switch'] > html2canvaspseudoelement {
+    transition: none !important;
+    box-shadow: none !important;
+    border: 1px solid var(--gray-a5) !important;
+  }
+
+  [role='switch'][aria-checked='true'] > html2canvaspseudoelement {
+    background: var(--accent-track) !important;
+  }
+
+  :global(.rt-SwitchThumb) {
+    box-shadow: none;
+  }
+}
+
+:global(.is-exporting) .map :global(.maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in)) {
+  display: none !important;
+}
+
+// Keep MapLibre credits visible even when the attribution control is collapsed.
+:global(.is-exporting) .map :global(.maplibregl-ctrl-attrib) {
+  padding-inline: 8px 28px;
+
+  &::details-content {
+    content-visibility: visible;
+  }
+}
+
+:global(.is-exporting) .map :global(.maplibregl-ctrl-attrib-inner) {
+  display: block !important;
+}
+
+.helpLink {
+  color: var(--accent-a11);
+}
+
+.help {
+  figure {
+    margin: var(--space-4) 0;
+
+    img {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-2);
+      border: 1px solid var(--gray-6);
+    }
+
+    figcaption {
+      margin-top: var(--space-2);
+    }
+  }
+
+  h1 {
+    margin-block: var(--space-4);
+  }
+
+  h2,
+  dt {
+    margin: var(--space-4) 0 var(--space-1);
+    font-size: var(--font-size-4);
+    line-height: var(--line-height-4);
+    font-weight: var(--font-weight-bold);
+  }
+
+  p,
+  dd {
+    margin: var(--space-1) 0;
+  }
+
+  p + h2,
+  dl > div + div,
+  a {
+    border-top: 1px solid var(--gray-5);
+    padding-top: var(--space-4);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+
+    svg:last-child {
+      margin-left: auto;
+    }
+  }
+}
+
+// The additional raster credit needs a separate row on smaller maps.
+@media (width < 1800px) {
+  .map :global(.maplibregl-ctrl-attrib-inner) {
+    white-space: normal !important;
+    line-height: 16px;
+  }
+
+  :global(.is-exporting) .mapPanel,
+  .mapPanel:has(:global(.maplibregl-compact-show)) {
+    --credit-space: 44px;
+  }
+}
+
+.mobile {
+  .mapPanel {
+    flex: 1;
+    min-height: 0;
+
+    :global(.maplibregl-ctrl-bottom-left) {
+      margin-bottom: var(--credit-space, 0px);
+    }
+  }
+
+  &:not(.fullscreen) .mapPanel {
+    --panel-height: 15dvh;
+
+    :global(.maplibregl-ctrl-bottom-left),
+    :global(.maplibregl-ctrl-bottom-right) {
+      bottom: var(--panel-height);
+    }
+  }
+
+  // Allow native scrolling in the shared panel and reserve its handle for dragging.
+  .panel > div {
+    height: 100dvh !important;
+    touch-action: pan-y !important;
+
+    > :first-child {
+      touch-action: none;
+    }
+
+    > :last-child {
+      pointer-events: auto !important;
+      height: calc(85% - 32px);
+      min-height: 0;
+      box-sizing: border-box;
+    }
+  }
+
+  .drawing {
+    position: absolute;
+    inset: 12px 64px auto 12px;
+    background: white;
+    border-radius: 8px;
+    justify-content: space-between;
+  }
+
+  .mapPanel:has(.drawing) {
+    .legend {
+      display: none;
+    }
+
+    canvas {
+      touch-action: none;
+    }
+  }
+
+  .years button {
+    padding-inline: var(--space-1);
+  }
+
+  .areaTools button,
+  .drawing button {
+    min-height: 44px;
+  }
+
+  @media (max-height: 420px) {
+    .controls {
+      flex-wrap: wrap-reverse;
+      max-height: max(68px, 85dvh - 185px);
+    }
+
+    .controls .basemaps {
+      top: -68px;
+      bottom: auto;
+      max-height: calc(85dvh - 120px);
+      overflow-y: auto;
+    }
+  }
+
+  .legend {
+    max-height: calc(100% - var(--panel-height, 0px) - var(--credit-space, 0px) - 74px);
+    overflow-y: auto;
+  }
+
+  .legend:has([aria-expanded='true']) {
+    width: min(250px, 100% - 110px);
+  }
+}
+
+// Wide phones still need the mobile positions above the shared width breakpoint.
+@include desktop-only {
+  .mobile {
+    flex-direction: column;
+    height: 100dvh;
+    --navigation-control-margin-right: 16px;
+    --scale-control-margin-left: 10px;
+
+    .legend {
+      top: 10px;
+      bottom: auto;
+      left: var(--space-4);
+    }
+
+    .controls {
+      top: 78px;
+      bottom: auto;
+      right: var(--space-4);
+    }
+  }
+}
