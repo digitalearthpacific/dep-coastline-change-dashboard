@@ -9,10 +9,12 @@ export const MOBILE_WIDTH_THRESHOLD = 768
 export const SMALL_DESKTOP_WIDTH_THRESHOLD = 1230
 export const SEARCHBAR_INITIAL_VALUE = 'Fiji'
 export const COUNTRY_DATA_URL =
-  'https://dep-public-staging.s3.us-west-2.amazonaws.com/dep_ls_coastlines/dashboard_stats/0-0-10/country_summaries.geojson'
+  'https://dep-public-prod.s3.us-west-2.amazonaws.com/dep_ls_coastlines/dashboard_stats/0.9.1/country_summaries.geojson'
 export const EXPORT_CLASS_NAME = 'is-exporting'
 
 export const RATES_OF_CHANGE_YEARS: RatesOfChangeYear[] = [
+  { id: '2025', value: '2025' },
+  { id: '2024', value: '2024' },
   { id: '2023', value: '2023' },
   { id: '2022', value: '2022' },
   { id: '2021', value: '2021' },
@@ -47,11 +49,12 @@ export const PACIFIC_COUNTRIES_NAMES: PacificCountry[] = [
   { id: 'FSM', name: 'Federated States of Micronesia' },
   { id: 'PYF', name: 'French Polynesia' },
   { id: 'GUM', name: 'Guam', customZoomLevel: 10 },
-  { id: 'KIR', name: 'Kiribati', customZoomLevel: 5 },
+  // Gilbert and Phoenix Islands, as the middle of the whole country is open ocean
+  { id: 'KIR', name: 'Kiribati', customBounds: [172.9, -4.8, -170.6, 3.5] },
   { id: 'MHL', name: 'Marshall Islands' },
   { id: 'NRU', name: 'Naoero', customZoomLevel: 12 },
   { id: 'NCL', name: 'New Caledonia' },
-  { id: 'NIU', name: 'Niue', customZoomLevel: 11 },
+  { id: 'NIU', name: 'Niue', customBounds: [-169.96, -19.16, -169.77, -18.95] },
   { id: 'MNP', name: 'Northern Mariana Islands' },
   { id: 'PLW', name: 'Palau' },
   { id: 'PNG', name: 'Papua New Guinea', customZoomLevel: 5 },
@@ -139,9 +142,9 @@ export const GLOSSARY_TERMS: TerminologyType[] = [
       'The unit that describes the rate of coastline change, showing how much the coastline shifts each year.',
   },
   {
-    term: 'OpenStreetMap (OSM)',
+    term: 'Overture Maps',
     definition:
-      'A collaborative mapping project providing building and infrastructure data. OpenStreetMap buildings data are used in this dashboard.',
+      'An open mapping project that combines building and infrastructure data from several sources, including OpenStreetMap. Overture Maps buildings data are used in this dashboard.',
   },
   {
     term: 'Point dataset',

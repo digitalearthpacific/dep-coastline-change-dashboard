@@ -246,7 +246,7 @@ export const MAP_EXPRESSION_CONFIGS = {
     '#d34743',
     2017,
     '#fb9d07',
-    2023,
+    2025,
     '#fcffa4',
   ] as ExpressionSpecification,
 

@@ -9,6 +9,7 @@ export {
   getNameByCountryCode,
   findCountryIdByName,
   findCountryCustomZoomById,
+  findCountryCustomBoundsById,
 } from './countryUtils'
 export { getUniqueHotspotFeatures } from './getUniqueHotspotFeatures'
 export { applyHotspotRadioFilter } from './applyHotspotRadioFilter'

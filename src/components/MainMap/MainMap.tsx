@@ -41,7 +41,7 @@ import {
   RETREAT_VALUES,
   GROWTH_VALUES,
 } from '../../library/constants'
-import type { CountryGeoJSONFeature, MapStyleType } from '../../library/types'
+import type { MapStyleType } from '../../library/types'
 import type { ContiguousHotspotProperties } from '../../library/types'
 import useResponsive from '../../hooks/useResponsive'
 import { useMapVisualization, useMapData } from '../../hooks/useGlobalContext'
@@ -52,6 +52,7 @@ import {
   findFirstLabelLayerId,
   applyHotspotRadioFilter,
   findCountryCustomZoomById,
+  findCountryCustomBoundsById,
 } from '../../library/utils'
 import { BaseMapPopup } from '../BaseMapPopup'
 import { DateRangePopup } from '../DateRangePopup'
@@ -92,20 +93,6 @@ const removeTerraDrawFeatures = (
   if (existingIds.length) {
     terraDrawInstance.removeFeatures(existingIds)
   }
-}
-
-const normalizeBbox = (
-  selectedCountryFeature: CountryGeoJSONFeature,
-): [number, number, number, number] => {
-  const countryId = selectedCountryFeature?.properties?.id
-  let countryBbox = selectedCountryFeature?.bbox
-
-  // Adjust for countries crossing the antimeridian
-  if (countryId === 'FJI' || countryId === 'KIR') {
-    countryBbox = [countryBbox[0] + 360, countryBbox[1], countryBbox[2] - 360, countryBbox[3]]
-  }
-
-  return countryBbox
 }
 
 export const MainMap = ({
@@ -269,7 +256,7 @@ export const MainMap = ({
       return { bounds: DEFAULT_BBOX, zoomOptions: null }
     }
 
-    const bbox = normalizeBbox(selectedCountryFeature)
+    const bbox = findCountryCustomBoundsById(countryId) ?? selectedCountryFeature.bbox
 
     // Validate bbox format
     if (!Array.isArray(bbox) || bbox.length !== 4) {
