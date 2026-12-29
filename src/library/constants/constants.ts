@@ -44,11 +44,11 @@ export const RATES_OF_CHANGE_YEARS: RatesOfChangeYear[] = [
 
 export const PACIFIC_COUNTRIES_NAMES: PacificCountry[] = [
   { id: 'ASM', name: 'American Samoa' },
-  { id: 'COK', name: 'Cook Islands' },
+  { id: 'COK', name: 'Cook Islands', customBounds: [-165.9, -21.98, -157.3, -8.9] },
   { id: 'FJI', name: 'Fiji' },
   { id: 'FSM', name: 'Federated States of Micronesia' },
   { id: 'PYF', name: 'French Polynesia' },
-  { id: 'GUM', name: 'Guam', customZoomLevel: 10 },
+  { id: 'GUM', name: 'Guam', customBounds: [144.5, 13.22, 144.97, 13.67] },
   // Gilbert and Phoenix Islands, as the middle of the whole country is open ocean
   { id: 'KIR', name: 'Kiribati', customBounds: [172.9, -4.8, -170.6, 3.5] },
   { id: 'MHL', name: 'Marshall Islands' },
@@ -58,14 +58,16 @@ export const PACIFIC_COUNTRIES_NAMES: PacificCountry[] = [
   { id: 'MNP', name: 'Northern Mariana Islands' },
   { id: 'PLW', name: 'Palau' },
   { id: 'PNG', name: 'Papua New Guinea', customZoomLevel: 5 },
-  { id: 'PCN', name: 'Pitcairn' },
+  // Pitcairn and Henderson Islands. Reaches west to Oeno so the legend doesn't cover Pitcairn
+  { id: 'PCN', name: 'Pitcairn', customBounds: [-130.76, -25.09, -128.28, -23.91] },
   { id: 'WSM', name: 'Samoa' },
   { id: 'SLB', name: 'Solomon Islands' },
   { id: 'TKL', name: 'Tokelau' },
   { id: 'TON', name: 'Tonga' },
-  { id: 'TUV', name: 'Tuvalu' },
+  { id: 'TUV', name: 'Tuvalu', customBounds: [176.04, -10.82, 179.89, -5.62] },
   { id: 'VUT', name: 'Vanuatu' },
-  { id: 'WLF', name: 'Wallis and Futuna' },
+  // Reaches west of Futuna so the legend doesn't cover it
+  { id: 'WLF', name: 'Wallis and Futuna', customBounds: [-178.85, -14.4, -176.1, -13.15] },
 ] as const
 
 export const DATE_SELECT_OPTIONS: DateSelectOptions[] = [
