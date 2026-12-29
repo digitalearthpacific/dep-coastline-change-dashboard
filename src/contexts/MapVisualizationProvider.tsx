@@ -3,7 +3,7 @@ import type { DateSelectType, DateType, HotspotRadioState } from '../library/typ
 import { MapVisualizationContext } from './MapVisualizationContext'
 
 const DEFAULT_START_DATE = '1999'
-const DEFAULT_END_DATE = '2023'
+const DEFAULT_END_DATE = '2025'
 
 interface MapVisualizationProviderProps {
   children: React.ReactNode

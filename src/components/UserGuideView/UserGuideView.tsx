@@ -331,10 +331,10 @@ const UsingMapToolsSection = () => (
             <Text size='3'>Toggle all layers on or off</Text>
           </li>
           <li>
-            <Text size='3'>Date Range (e.g. 2020–2023)</Text>
+            <Text size='3'>Date Range (e.g. 2020–2025)</Text>
           </li>
           <li>
-            <Text size='3'>Custom years (e.g. 1999, 2013, 2023)</Text>
+            <Text size='3'>Custom years (e.g. 1999, 2013, 2025)</Text>
           </li>
           <li>
             <Text size='3'>Show coastlines before a specified year (e.g. before 2001)</Text>

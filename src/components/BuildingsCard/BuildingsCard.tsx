@@ -8,7 +8,7 @@ type BuildingsCardProps = {
 }
 
 const BUILDINGS_INFO =
-  'Buildings data were extracted from OpenStreetMap in August, 2025 and represent all building types. The buildings dataset is not complete for all areas.'
+  'Buildings data were extracted from the December 2026 release of Overture Maps and represent all building types. The buildings dataset is not complete for all areas.'
 
 export const BuildingsCard = ({ numberOfBuildings }: BuildingsCardProps) => {
   return (

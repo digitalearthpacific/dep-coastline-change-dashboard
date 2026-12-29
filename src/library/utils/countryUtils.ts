@@ -1,5 +1,5 @@
 import { PACIFIC_COUNTRIES_NAMES } from '../constants'
-import type { CountryGeoJSONFeature } from '../types'
+import type { CountryGeoJSONFeature, PacificCountry } from '../types'
 import { normalize } from './normalize'
 
 export function getNameByCountryCode(country: CountryGeoJSONFeature): string | '' {
@@ -18,4 +18,8 @@ export function findCountryIdByName(query: string): string | null {
 
 export function findCountryCustomZoomById(id: string): number | null {
   return PACIFIC_COUNTRIES_NAMES.find((country) => country?.id === id)?.customZoomLevel || null
+}
+
+export function findCountryCustomBoundsById(id: string): PacificCountry['customBounds'] | null {
+  return PACIFIC_COUNTRIES_NAMES.find((country) => country?.id === id)?.customBounds || null
 }

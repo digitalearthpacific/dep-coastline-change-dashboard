@@ -9,6 +9,9 @@ export type PacificCountry = {
   readonly id: string
   readonly name: string
   readonly customZoomLevel?: number
+  // Area to open on, used instead of the bounds in the country data: [west, south, east, north].
+  // West is greater than east when the area crosses the antimeridian.
+  readonly customBounds?: readonly [number, number, number, number]
 }
 
 // Responsive types

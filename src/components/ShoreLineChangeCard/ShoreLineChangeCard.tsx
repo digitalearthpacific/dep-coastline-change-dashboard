@@ -17,7 +17,7 @@ export const ShorelineChangeCard = () => {
             <CustomPopover
               ariaLabel='Information about coastline change'
               content={
-                'The kilometers of coastline within each country showing retreat, growth, or stability between the years 1999-2023.'
+                'The kilometers of coastline within each country showing retreat, growth, or stability between the years 1999-2025.'
               }
             />
           </Flex>
